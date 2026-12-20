@@ -63,7 +63,15 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
 
     /* Loader */
     const ldWord = $("#ldWord")!;
-    ldWord.innerHTML = [..."CORNICE & QUERY"].map((c, i) => `<span style="animation-delay:${0.04 * i}s">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+    const clip = "-webkit-background-clip:text;background-clip:text;color:transparent";
+    // CORNICE (0-6) is gold; the ampersand (8) is split gold on its left half, bone on its right; QUERY keeps the bone text colour.
+    const paint = (i: number) =>
+      i <= 6
+        ? `;background:linear-gradient(180deg,var(--gold2),var(--gold3) 95%);${clip}`
+        : i === 8
+          ? `;background:linear-gradient(90deg,var(--gold2) 0 48%,var(--bone) 52% 100%);${clip}`
+          : "";
+    ldWord.innerHTML = [..."CORNICE & QUERY"].map((c, i) => `<span style="animation-delay:${0.04 * i}s${paint(i)}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
     const img = (src: string) => new Promise<void>((r) => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = src; });
     const jobs: Promise<unknown>[] = [
       document.fonts.ready,

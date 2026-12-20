@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { systemPrompt } from "@/lib/ai";
+import { localReply, systemPrompt } from "@/lib/ai";
 import { getPublishedBuilds } from "@/lib/builds";
 import { env } from "@/lib/env";
 import { hit, LIMITS } from "@/lib/rate-limit";
@@ -17,11 +17,15 @@ function fail(status: number, message: string) {
 
 let client: Anthropic | null = null;
 
+const TEXT_HEADERS = {
+  "Content-Type": "text/plain; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+} as const;
+
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail(403, "Not allowed");
-  if (env.AI_PROVIDER === "off" || !env.ANTHROPIC_API_KEY) {
-    return fail(503, "The assistant is not switched on yet.");
-  }
+  const aiOff = env.AI_PROVIDER === "off" || !env.ANTHROPIC_API_KEY;
 
   const len = Number(req.headers.get("content-length") ?? "0");
   if (!len || len > MAX_BODY) return fail(413, "Message too long");
@@ -41,6 +45,12 @@ export async function POST(req: Request) {
   if (!burst || !daily) return fail(429, "Too many questions. Please wait a little and try again.");
 
   const builds = await getPublishedBuilds().catch(() => []);
+
+  // No model configured: answer from the prepared knowledge base instead.
+  if (aiOff) {
+    return new Response(localReply(parsed.data.messages, builds), { headers: TEXT_HEADERS });
+  }
+
   client ??= new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 50_000 });
 
   const stream = client.beta.messages.stream({
@@ -81,11 +91,5 @@ export async function POST(req: Request) {
     },
   });
 
-  return new Response(body$, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return new Response(body$, { headers: TEXT_HEADERS });
 }
