@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Concierge from "@/components/concierge";
+import Starfield from "@/components/starfield";
 import { WHATSAPP_CHANNEL, INSTAGRAM, YOUTUBE } from "@/lib/constants";
 import { CATEGORIES } from "@/lib/validation";
 import type { Build } from "@/lib/builds";
@@ -438,6 +439,8 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
             <Concierge />
           </div>
         </section>
+
+        <Starfield />
       </main>
 
       <footer className="foot">
