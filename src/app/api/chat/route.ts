@@ -23,6 +23,23 @@ const TEXT_HEADERS = {
   "X-Content-Type-Options": "nosniff",
 } as const;
 
+// Lightweight per-instance limiter for the free prepared-answer path, so it keeps
+// working without the Supabase-backed limiter (and never touches the paid model).
+const cannedHits = new Map<string, { start: number; hits: number }>();
+function cannedAllowed(key: string): boolean {
+  const now = Date.now();
+  const windowMs = 300_000;
+  const limit = 20;
+  if (cannedHits.size > 5_000) cannedHits.clear();
+  const cur = cannedHits.get(key);
+  if (!cur || now - cur.start > windowMs) {
+    cannedHits.set(key, { start: now, hits: 1 });
+    return true;
+  }
+  cur.hits++;
+  return cur.hits <= limit;
+}
+
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail(403, "Not allowed");
   const aiOff = env.AI_PROVIDER === "off" || !env.ANTHROPIC_API_KEY;
@@ -41,16 +58,19 @@ export async function POST(req: Request) {
   if (!parsed.success) return fail(400, "Invalid request");
 
   const key = await clientKey();
+
+  // No model configured: answer from the prepared knowledge base, limited in-process
+  // so it does not depend on the Supabase rate limiter or the service-role key.
+  if (aiOff) {
+    if (!cannedAllowed(key)) return fail(429, "Too many questions. Please wait a little and try again.");
+    const builds = await getPublishedBuilds().catch(() => []);
+    return new Response(localReply(parsed.data.messages, builds), { headers: TEXT_HEADERS });
+  }
+
   const [burst, daily] = await Promise.all([hit(`chat:b:${key}`, LIMITS.chatBurst), hit(`chat:d:${key}`, LIMITS.chatDaily)]);
   if (!burst || !daily) return fail(429, "Too many questions. Please wait a little and try again.");
 
   const builds = await getPublishedBuilds().catch(() => []);
-
-  // No model configured: answer from the prepared knowledge base instead.
-  if (aiOff) {
-    return new Response(localReply(parsed.data.messages, builds), { headers: TEXT_HEADERS });
-  }
-
   client ??= new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 50_000 });
 
   const stream = client.beta.messages.stream({
