@@ -403,3 +403,30 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .cosmos-line{margin-top:22px;font-family:var(--serif);font-size:clamp(22px,3.4vw,40px);line-height:1.22;color:#eef1fb;letter-spacing:.01em}
 @media (max-width:760px){.cosmos{min-height:78vh}}
 @media (prefers-reduced-motion:reduce){.cosmos{min-height:64vh}}
+
+/* ---- light theme: whole-page cosmic atmosphere ---- */
+[data-theme="light"] body{
+  background-color:#f1ece2;
+  background-image:
+    radial-gradient(1.4px 1.4px at 25% 15%, rgba(168,112,26,.55), transparent 60%),
+    radial-gradient(1.2px 1.2px at 70% 42%, rgba(58,54,82,.42), transparent 60%),
+    radial-gradient(1.5px 1.5px at 46% 74%, rgba(168,112,26,.42), transparent 60%),
+    radial-gradient(1.1px 1.1px at 86% 86%, rgba(58,54,82,.38), transparent 60%),
+    linear-gradient(180deg,#f5f0e7 0%, #efeaf1 38%, #e1dcee 62%, #c7c2dd 82%, #aba6ca 100%);
+  background-size:220px 220px, 340px 300px, 280px 260px, 400px 360px, 100% 100%;
+  background-position:0 0, 120px 80px, 60px 180px, 200px 40px, 0 0;
+  background-repeat:repeat, repeat, repeat, repeat, no-repeat;
+}
+[data-theme="light"] .vignette{background:radial-gradient(ellipse 88% 78% at 50% 40%, transparent 46%, rgba(46,42,82,.15) 100%)}
+[data-theme="light"] section.blk,
+[data-theme="light"] #reels{
+  background:rgba(248,244,237,.62);
+  -webkit-backdrop-filter:blur(13px) saturate(1.04);
+  backdrop-filter:blur(13px) saturate(1.04);
+  border-top:1px solid rgba(60,44,18,.05);
+}
+[data-theme="light"] .foot{
+  background:rgba(246,242,235,.72);
+  -webkit-backdrop-filter:blur(13px);
+  backdrop-filter:blur(13px);
+}
