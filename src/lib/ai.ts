@@ -49,7 +49,10 @@ export function localReply(
 ): string {
   const last = [...messages].reverse().find((m) => m.role === "user");
   const q = (last?.content ?? "").toLowerCase();
-  const has = (...words: string[]) => words.some((w) => q.includes(w));
+  // Whole-word/phrase match so short keywords do not fire inside other words
+  // (e.g. "rate" must not match "integrate").
+  const has = (...words: string[]) =>
+    words.some((w) => new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(q));
 
   // Hand-off for anything that needs CQ directly: share the channel and invite them to chat.
   const wa = `\n\nWant a direct answer? Join the CQ WhatsApp channel and chat with us: ${WHATSAPP_CHANNEL}`;
