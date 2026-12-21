@@ -51,6 +51,9 @@ export function localReply(
   const q = (last?.content ?? "").toLowerCase();
   const has = (...words: string[]) => words.some((w) => q.includes(w));
 
+  // Hand-off for anything that needs CQ directly: share the channel and invite them to chat.
+  const wa = `\n\nWant a direct answer? Join the CQ WhatsApp channel and chat with us: ${WHATSAPP_CHANNEL}`;
+
   const buildLine = (b: Build) =>
     `Build #${String(b.number).padStart(2, "0")} "${b.title}" (${b.category})` +
     `${b.codeUrl ? ", code to download" : ""}${b.demoUrl ? ", live demo" : ""}`;
@@ -71,13 +74,13 @@ export function localReply(
     return "Hi, I am the CQ assistant. I can tell you what CQ is, how to get the code for any build, or how to start a custom project. What would you like to know?";
 
   if (has("price", "pricing", "cost", "how much", "budget", "charge", "quote", "rate", "fee"))
-    return "CQ does not list fixed prices here, since every project is different. Tell CQ what you have in mind on the Start a project tab next to this chat, or on the CQ WhatsApp channel, and you will get a direct answer.";
+    return "CQ does not list fixed prices here, since every project is different. Tell CQ what you have in mind and you will get a direct answer." + wa;
 
   if (has("how long", "timeline", "deadline", "turnaround", "when can", "how fast", "delivery time"))
-    return "Timelines depend on the project, so CQ does not promise a fixed one here. Share the scope on the Start a project tab or the CQ WhatsApp channel and CQ will give you a realistic estimate.";
+    return "Timelines depend on the project, so CQ does not promise a fixed one here. Share the scope and CQ will give you a realistic estimate." + wa;
 
   if (has("build a website", "build me", "make a website", "make me", "hire", "custom", "project for", "can cq build", "can you build", "work with", "commission", "freelance", "landing page", "portfolio", "web app", "automation"))
-    return "Yes. CQ builds custom websites, landing pages, portfolios, animations, web apps and call automation. Use the Start a project tab next to this chat to send the details, or join the CQ WhatsApp channel. CQ works in three stages: Define, Design, Build.";
+    return "Yes. CQ builds custom websites, landing pages, portfolios, animations, web apps and call automation. You can send details on the Start a project tab next to this chat. CQ works in three stages: Define, Design, Build." + wa;
 
   if (has("code", "download", "source", "repo", "github", "get the build", "files"))
     return `To get a build's code, open its card in the Reels or Builds section on this site. Each build page has its code download and a live demo where one exists.\n\nPublished builds:\n${buildList}`;
@@ -98,11 +101,11 @@ export function localReply(
     return "You can watch the builds on CQ's Instagram and YouTube, linked in the footer and the Follow section. Each reel links to its full build page here, with the code and a live demo.";
 
   if (has("contact", "reach", "email", "whatsapp", "get in touch", "talk to", "message cq", "dm"))
-    return "The best way to reach CQ is the Start a project tab next to this chat, or the CQ WhatsApp channel linked below. Send a sentence or two about what you need and CQ will take it from there.";
+    return "The best way to reach CQ is the Start a project tab next to this chat, or chat with us directly." + wa;
 
   if (has("what is cq", "what's cq", "whats cq", "about cq", "what is cornice", "who are you", "what can you do", "help", "what is this"))
     return "Cornice and Query (CQ) is the official resource hub for the builds shown on CQ's Instagram reels and YouTube. Every build has three steps: Watch the reel, Explore how it was made, and Build it yourself with the code, a live demo and the original post. The motto is: Design it. Build it. Query it.";
 
-  // Fallback.
-  return "I can help with what CQ is, how to get a build's code, how CQ builds custom projects, and how referrals work. For anything specific, use the Start a project tab next to this chat or the CQ WhatsApp channel linked below.";
+  // Fallback: anything outside the prepared facts likely needs CQ directly.
+  return "I can help with what CQ is, how to get a build's code, how CQ builds custom projects, and how referrals work. For your question, it is best to ask CQ directly." + wa;
 }

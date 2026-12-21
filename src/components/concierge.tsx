@@ -33,6 +33,25 @@ function WhatsAppLink() {
   );
 }
 
+/** Render an assistant answer, turning any URL into a link (WhatsApp URL gets a friendly label). */
+function Answer({ text }: { text: string }) {
+  if (!text) return <span>Thinking…</span>;
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return (
+    <span style={{ whiteSpace: "pre-wrap" }}>
+      {parts.map((p, i) =>
+        /^https?:\/\//.test(p) ? (
+          <a key={i} className="ai-link" href={p} target="_blank" rel="noopener noreferrer">
+            {p === WHATSAPP_CHANNEL ? "CQ WhatsApp channel" : p}
+          </a>
+        ) : (
+          <span key={i}>{p}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
@@ -120,7 +139,7 @@ function Chat() {
           ) : (
             <div className="msg bot" key={i}>
               <span className="lbl">AI answer</span>
-              <span>{m.content || "Thinking…"}</span>
+              <Answer text={m.content} />
             </div>
           ),
         )}
