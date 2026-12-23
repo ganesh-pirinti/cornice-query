@@ -169,7 +169,7 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
       const n = Math.floor(mp * words.length * 1.02);
       words.forEach((wd, i) => wd.classList.toggle("lit", i < n));
       let cs = "top";
-      ["reels", "archive", "manifesto", "customise"].forEach((id) => {
+      ["reels", "archive", "manifesto", "namereveal", "customise"].forEach((id) => {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top < innerHeight * 0.5) cs = id;
       });
@@ -338,7 +338,8 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
         <a href="#reels" data-go data-s="reels"><span>04</span><i /></a>
         <a href="#archive" data-go data-s="archive"><span>05</span><i /></a>
         <a href="#manifesto" data-go data-s="manifesto"><span>06</span><i /></a>
-        <a href="#customise" data-go data-s="customise"><span>07</span><i /></a>
+        <a href="#namereveal" data-go data-s="namereveal"><span>07</span><i /></a>
+        <a href="#customise" data-go data-s="customise"><span>08</span><i /></a>
       </nav>
 
       <main id="main">
@@ -433,6 +434,39 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
               <div><b>PROJECTS</b><span>Complete web apps</span></div>
               <div><b>LEARNING</b><span>Open resources</span></div>
             </div>
+          </div>
+        </section>
+
+        <section className="blk" id="namereveal" aria-labelledby="nrh">
+          <div className="wrap cust-grid">
+            <div>
+              <p className="kicker mono">New build &#183; Live now</p>
+              <h2 className="h-xl split" id="nrh" style={{ marginTop: 22 }}><span className="ln"><span>Name-powered</span></span><span className="ln"><span>photo <em>reveal.</em></span></span></h2>
+              <p className="lead" style={{ marginTop: 18, maxWidth: 440, color: "var(--bone2)" }}>Type any name and watch it resolve into a portrait, rendered live as dot halftone in the browser. No upload and no account &#8212; it runs entirely on your own device.</p>
+              <div className="tags" style={{ marginTop: 20 }}><span className="tag">Canvas</span><span className="tag">Halftone</span><span className="tag">Zero backend</span></div>
+              <div className="ctas" style={{ marginTop: 26 }}>
+                <a className="pill gold" href="/name-portrait.html">Try Name Portrait &#8594;</a>
+              </div>
+            </div>
+            <a
+              href="/name-portrait.html"
+              aria-label="Open the Name Portrait studio"
+              style={{
+                display: "flex",
+                alignItems: "flex-end",
+                minHeight: 280,
+                padding: 20,
+                borderRadius: 20,
+                border: "1px solid var(--line)",
+                textDecoration: "none",
+                color: "var(--bone)",
+                background:
+                  "radial-gradient(circle at 42% 38%, color-mix(in srgb, var(--gold) 20%, transparent), transparent 62%), repeating-radial-gradient(circle at 42% 38%, var(--line) 0 1.4px, transparent 1.4px 9px)",
+                overflow: "hidden",
+              }}
+            >
+              <span className="mono" style={{ fontSize: 12, letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold2)" }}>Name Portrait studio &#8594;</span>
+            </a>
           </div>
         </section>
 
