@@ -56,6 +56,7 @@ function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState(false);
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -73,6 +74,7 @@ function Chat() {
   async function ask(question: string) {
     const q = question.trim();
     if (!q || busy) return;
+    setGate(false);
     setDraft("");
     const history: Msg[] = [...messages, { role: "user", content: q }];
     setMessages([...history, { role: "assistant", content: "" }]);
@@ -83,6 +85,12 @@ function Chat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: history.slice(-15) }),
       });
+      if (res.status === 401) {
+        setMessages((m) => m.slice(0, -2));
+        setDraft(q);
+        setGate(true);
+        return;
+      }
       if (!res.ok || !res.body) {
         throw new Error(res.status === 503 ? "off" : "net");
       }
@@ -153,6 +161,12 @@ function Chat() {
           ))}
         </div>
       )}
+      {gate && (
+        <div className="cc-gate">
+          <span>Log in to ask CQ AI — your questions are saved for CQ.</span>
+          <a className="btn sm gold" href="/login?next=%2F">Log in</a>
+        </div>
+      )}
       <form
         className="ai-f"
         onSubmit={(e) => {
@@ -192,6 +206,11 @@ function ProjectForm() {
     <form className="cc-body" action={action}>
       <div className="pf">
         {state?.message && <p className={`note ${state.ok ? "ok" : "bad"}`}>{state.message}</p>}
+        {state?.gate && (
+          <a className="btn sm gold" href="/login?next=%2F" style={{ justifySelf: "start" }}>
+            Log in to continue
+          </a>
+        )}
         <div className="row2">
           <label className="fld">
             <span>Your name</span>

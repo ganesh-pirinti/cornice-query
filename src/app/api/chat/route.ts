@@ -4,6 +4,7 @@ import { getPublishedBuilds } from "@/lib/builds";
 import { env } from "@/lib/env";
 import { hit, LIMITS } from "@/lib/rate-limit";
 import { clientKey, sameOrigin } from "@/lib/request";
+import { supabaseForRequest, supabaseService } from "@/lib/supabase/server";
 import { chatSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -56,6 +57,20 @@ export async function POST(req: Request) {
   }
   const parsed = chatSchema.safeParse(body);
   if (!parsed.success) return fail(400, "Invalid request");
+
+  // Signed-in only: the chat is a member feature and every question is saved for CQ to see.
+  const supabase = await supabaseForRequest();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return fail(401, "Please log in to ask CQ AI.");
+
+  // Record the question (newest first) so it appears in the admin activity feed. Best-effort.
+  const lastQuestion = [...parsed.data.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (lastQuestion) {
+    await supabaseService()
+      .from("activity")
+      .insert({ user_id: auth.user.id, kind: "ai_question", detail: lastQuestion.slice(0, 2000) })
+      .then(() => {}, () => {});
+  }
 
   const key = await clientKey();
 

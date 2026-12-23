@@ -30,14 +30,18 @@ export async function sendEnquiry(_: FormState, form: FormData): Promise<FormSta
     return { message: "Check the highlighted fields.", fields };
   }
   if (!supabaseConfigured) return { message: "The form is not connected yet. Please use the WhatsApp channel for now." };
+
+  // Signed-in only: a project goes to the admin dashboard tied to a real account.
+  const member = await getMember();
+  if (!member) return { gate: true, message: "Please log in to start a project." };
+
   if (!(await hit(`enquiry:${await clientKey()}`, LIMITS.enquiry))) {
     return { message: "You have sent a few requests already. CQ will reply to those first." };
   }
 
-  const member = await getMember();
   const db = supabaseService();
   let referrerId: string | null = null;
-  if (member) {
+  {
     const { data } = await db.from("profiles").select("referred_by").eq("id", member.id).single();
     referrerId = data?.referred_by ?? null;
   }
@@ -50,18 +54,29 @@ export async function sendEnquiry(_: FormState, form: FormData): Promise<FormSta
   }
 
   const { name, email, phone, projectType, message } = parsed.data;
-  const { error } = await db.from("enquiries").insert({
-    name,
-    email,
-    phone,
-    project_type: projectType,
-    message,
-    user_id: member?.id ?? null,
-    referrer_id: referrerId,
-  });
+  const { data: enquiry, error } = await db
+    .from("enquiries")
+    .insert({
+      name,
+      email,
+      phone,
+      project_type: projectType,
+      message,
+      user_id: member.id,
+      referrer_id: referrerId,
+    })
+    .select("id")
+    .single();
   if (error) {
     console.error("enquiry insert failed", error.code);
     return { message: "Could not send that. Please try again, or use the WhatsApp channel." };
   }
+
+  // Add to the admin activity feed. Best-effort — the enquiry itself is already saved.
+  await db
+    .from("activity")
+    .insert({ user_id: member.id, kind: "project", detail: `${projectType} — ${message.slice(0, 180)}`, ref_id: enquiry?.id ?? null })
+    .then(() => {}, () => {});
+
   return { ok: true, message: "Sent. CQ will reply to the email you gave." };
 }

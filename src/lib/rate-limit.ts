@@ -12,6 +12,7 @@ export const LIMITS = {
   signup: { limit: 4, windowSeconds: 3_600 },
   reset: { limit: 3, windowSeconds: 3_600 },
   adminWrite: { limit: 120, windowSeconds: 600 },
+  visit: { limit: 40, windowSeconds: 3_600 },
 } satisfies Record<string, Limit>;
 
 // Development fallback when Supabase is not connected. Per-process only, so never used in production.

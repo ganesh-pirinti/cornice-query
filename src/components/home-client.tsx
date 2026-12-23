@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import Concierge from "@/components/concierge";
+import FeatureToast from "@/components/feature-toast";
+import VisitBeacon from "@/components/visit-beacon";
 import Starfield from "@/components/starfield";
 import { WHATSAPP_CHANNEL, INSTAGRAM, YOUTUBE } from "@/lib/constants";
 import { CATEGORIES } from "@/lib/validation";
@@ -456,7 +458,7 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
         <div className="wrap">
           <div className="foot-top">
             <div><q>Design it. Build it. Query it.</q><p style={{ color: "var(--bone2)", marginTop: 16, maxWidth: 360, fontSize: 15 }}>The official resource platform for Cornice &amp; Query builds featured on social media.</p></div>
-            <div><h6 className="mono">Explore</h6><a href="#reels" data-go>Reels</a><a href="#archive" data-go>Project library</a><a href="#manifesto" data-go>About CQ</a><a href="#customise" data-go>Customise</a></div>
+            <div><h6 className="mono">Explore</h6><a href="#reels" data-go>Reels</a><a href="#archive" data-go>Project library</a><a href="#manifesto" data-go>About CQ</a><a href="#customise" data-go>Customise</a><a href="/name-portrait.html">Name Portrait</a></div>
             <div><h6 className="mono">Follow</h6><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer">Instagram</a><a href={YOUTUBE} target="_blank" rel="noopener noreferrer">YouTube</a><a href={WHATSAPP_CHANNEL} target="_blank" rel="noopener noreferrer">WhatsApp channel</a></div>
             <div><h6 className="mono">Legal</h6><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a></div>
           </div>
@@ -473,6 +475,9 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
       <a className="ai-fab" id="aiFab" href="#customise" data-go aria-label="Ask CQ AI">
         <span className="orb breathe" aria-hidden="true" /><span>Ask CQ AI</span>
       </a>
+
+      <FeatureToast />
+      <VisitBeacon />
     </>
   );
 }

@@ -10,7 +10,7 @@ import { clientKey } from "@/lib/request";
 import { supabaseForRequest } from "@/lib/supabase/server";
 import { email as emailSchema, loginSchema, password as passwordSchema, signupSchema } from "@/lib/validation";
 
-export type FormState = { ok?: boolean; message?: string; fields?: Record<string, string> } | undefined;
+export type FormState = { ok?: boolean; message?: string; fields?: Record<string, string>; gate?: boolean } | undefined;
 
 const NOT_READY: FormState = { message: "Accounts are not switched on yet. Please try again later." };
 
