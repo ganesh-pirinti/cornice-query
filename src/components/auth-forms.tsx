@@ -1,12 +1,55 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { login, signup, requestReset, setNewPassword } from "@/lib/actions/auth";
+import { supabaseBrowser } from "@/lib/supabase/client";
 
 function Note({ state }: { state: { ok?: boolean; message?: string } | undefined }) {
   if (!state?.message) return null;
   return <p className={`note ${state.ok ? "ok" : "bad"}`}>{state.message}</p>;
+}
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.6 44 30.3 44 24c0-1.3-.1-2.3-.4-3.5z" />
+    </svg>
+  );
+}
+
+/** Starts the Google OAuth flow in the browser; the /auth/callback route finishes the sign-in. */
+function GoogleButton({ next, label }: { next: string; label: string }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function go() {
+    setBusy(true);
+    setErr("");
+    try {
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const { error } = await supabaseBrowser().auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+      if (error) {
+        setErr("Google sign-in is not available right now. Use your email below.");
+        setBusy(false);
+      }
+    } catch {
+      setErr("Google sign-in is not available right now. Use your email below.");
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <button type="button" className="btn gbtn" onClick={go} disabled={busy}>
+        <GoogleMark />
+        {busy ? "Connecting…" : label}
+      </button>
+      {err && <p className="note bad">{err}</p>}
+      <div className="or">or</div>
+    </>
+  );
 }
 
 export function LoginForm({ next }: { next: string }) {
@@ -16,6 +59,7 @@ export function LoginForm({ next }: { next: string }) {
       <h1>Sign in</h1>
       <p>Manage your builds, referral link and points.</p>
       <Note state={state} />
+      <GoogleButton next={next} label="Continue with Google" />
       <input type="hidden" name="next" value={next} />
       <label className="fld">
         <span>Email</span>
@@ -43,6 +87,11 @@ export function SignupForm() {
       <h1>Create account</h1>
       <p>Get your referral link and track the people you bring to CQ.</p>
       <Note state={state} />
+      <GoogleButton next="/dashboard" label="Sign up with Google" />
+      <p className="fine">
+        By continuing with Google you agree to the <Link href="/terms">Terms</Link> and{" "}
+        <Link href="/privacy">Privacy Policy</Link>.
+      </p>
       <label className="fld">
         <span>Display name</span>
         <input name="displayName" required maxLength={60} autoComplete="name" />
