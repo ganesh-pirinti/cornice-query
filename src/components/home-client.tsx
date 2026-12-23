@@ -442,7 +442,7 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
             <div>
               <p className="kicker mono">New build &#183; Live now</p>
               <h2 className="h-xl split" id="nrh" style={{ marginTop: 22 }}><span className="ln"><span>Name-powered</span></span><span className="ln"><span>photo <em>reveal.</em></span></span></h2>
-              <p className="lead" style={{ marginTop: 18, maxWidth: 440, color: "var(--bone2)" }}>Type any name and watch it resolve into a portrait, rendered live as dot halftone in the browser. No upload and no account &#8212; it runs entirely on your own device.</p>
+              <p className="lead" style={{ marginTop: 18, maxWidth: 440, color: "var(--bone2)" }}>Type any name and watch it resolve into a portrait, rendered live as dot halftone in the browser. No upload and no account. It runs entirely on your own device.</p>
               <div className="tags" style={{ marginTop: 20 }}><span className="tag">Canvas</span><span className="tag">Halftone</span><span className="tag">Zero backend</span></div>
               <div className="ctas" style={{ marginTop: 26 }}>
                 <a className="pill gold" href="/name-portrait.html">Try Name Portrait &#8594;</a>
