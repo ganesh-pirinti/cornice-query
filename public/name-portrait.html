@@ -170,15 +170,23 @@ h1.headline span.line{display:block}
 .motion-top .lab{font-size:12px;color:var(--ink);letter-spacing:.02em;font-weight:500;line-height:1.2}
 .motion-top .lab small{display:block;color:var(--ink-mute);font-size:10.5px;letter-spacing:.02em;font-weight:400;margin-top:3px}
 .toggle{
-  width:46px;height:26px;border-radius:999px;border:1px solid var(--line-strong);
+  width:58px;height:32px;border-radius:999px;border:1px solid var(--line-strong);
   background:rgba(236,233,226,.04);position:relative;transition:all .22s ease;flex:none;cursor:pointer;padding:0;
+  display:inline-block;
 }
+.toggle:hover{border-color:rgba(201,160,107,.42);background:rgba(236,233,226,.07)}
+.toggle:focus-visible{outline:2px solid rgba(201,160,107,.55);outline-offset:2px}
 .toggle::after{
-  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
-  background:#58544c;transition:all .22s cubic-bezier(.22,.9,.3,1);box-shadow:0 2px 6px rgba(0,0,0,.4);
+  content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  background:#6b665d;transition:all .22s cubic-bezier(.22,.9,.3,1);box-shadow:0 2px 6px rgba(0,0,0,.45);
 }
-.toggle.on{background:rgba(201,160,107,.22);border-color:rgba(201,160,107,.55)}
-.toggle.on::after{left:22px;background:linear-gradient(180deg,#eacf99,#c9a06b)}
+.toggle.on{background:rgba(201,160,107,.24);border-color:rgba(201,160,107,.62)}
+.toggle.on::after{left:28px;background:linear-gradient(180deg,#eacf99,#c9a06b);box-shadow:0 2px 10px rgba(201,160,107,.35)}
+.step-head-toggle{cursor:pointer}
+.step-head-toggle .step-hint,
+.motion-top .lab{cursor:pointer;user-select:none;transition:color .18s ease}
+.step-head-toggle .step-hint:hover{color:var(--ink)}
+.motion-top .lab:hover{color:#fffbf1}
 .motion-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;transition:opacity .22s ease}
 .motion-chips.dim{opacity:.32;pointer-events:none}
 .motion-chip{
@@ -829,12 +837,21 @@ el.colors.addEventListener('click', e => {
   el.colors.querySelectorAll('.color-chip').forEach(x => x.classList.toggle('on', x === b));
   updateColorHint();
 });
-el.colorToggle.addEventListener('click', () => {
+function flipColorToggle(){
   state.colorOn = !state.colorOn;
   el.colorToggle.classList.toggle('on', state.colorOn);
   el.colors.classList.toggle('dim', !state.colorOn);
   updateColorHint();
-});
+}
+el.colorToggle.addEventListener('click', flipColorToggle);
+el.colorHint.addEventListener('click', flipColorToggle);
+const colorHeader = el.colorHint.closest('.step-head-toggle');
+if (colorHeader){
+  colorHeader.addEventListener('click', (e) => {
+    if (e.target === el.colorToggle || e.target === el.colorHint) return;
+    flipColorToggle();
+  });
+}
 function updateColorHint(){
   if (!el.colorHint) return;
   if (!state.colorOn){ el.colorHint.textContent = 'Off \u00b7 Monochrome'; return; }
@@ -847,11 +864,14 @@ el.motions.addEventListener('click', e => {
   state.motion = b.dataset.m;
   el.motions.querySelectorAll('.motion-chip').forEach(x => x.classList.toggle('on', x === b));
 });
-el.motionToggle.addEventListener('click', () => {
+function flipMotionToggle(){
   state.motionOn = !state.motionOn;
   el.motionToggle.classList.toggle('on', state.motionOn);
   el.motions.classList.toggle('dim', !state.motionOn);
-});
+}
+el.motionToggle.addEventListener('click', flipMotionToggle);
+const motionLab = document.querySelector('.motion-top .lab');
+if (motionLab) motionLab.addEventListener('click', flipMotionToggle);
 function maybeEnable(){ el.go.disabled = !((state.image || state.video) && state.name.length >= 1); }
 
 el.go.addEventListener('click', () => { if (!el.go.disabled) start(); });
