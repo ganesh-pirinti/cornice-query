@@ -2,17 +2,22 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { REF_COOKIE, REF_PATTERN as REF } from "@/lib/constants";
 
+// Google Identity Services (Sign in with Google) needs its auth origin allowed: the loader
+// script, the XHR/FedCM calls, the button iframe, and the injected stylesheet.
+const GOOGLE = "https://accounts.google.com";
+
 function csp(nonce: string, dev: boolean) {
   const supa = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).host : "";
-  const connect = ["'self'", supa && `https://${supa}`, supa && `wss://${supa}`].filter(Boolean).join(" ");
+  const connect = ["'self'", supa && `https://${supa}`, supa && `wss://${supa}`, GOOGLE].filter(Boolean).join(" ");
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "style-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${GOOGLE}/gsi/client${dev ? " 'unsafe-eval'" : ""}`,
+    `style-src 'self' 'unsafe-inline' ${GOOGLE}/gsi/style`,
     "img-src 'self' data: blob: https:",
     "media-src 'self' https:",
     "font-src 'self'",
     `connect-src ${connect}${dev ? " ws:" : ""}`,
+    `frame-src ${GOOGLE}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
