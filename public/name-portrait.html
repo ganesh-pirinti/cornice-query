@@ -419,9 +419,9 @@ h1.headline span.line{display:block}
         </label>
         <input id="file" class="hidden" type="file" accept="image/*,video/*">
 
-        <div class="step-head" style="margin-top:22px"><span class="num">02</span><span class="ttl">Your name</span></div>
+        <div class="step-head" style="margin-top:22px"><span class="num">02</span><span class="ttl">Your name</span><span class="step-hint" style="margin-left:auto">Optional · dots if blank</span></div>
         <div class="name-row">
-          <input id="name" class="name-input" type="text" placeholder="Type your name" maxlength="40" autocomplete="off" spellcheck="false">
+          <input id="name" class="name-input" type="text" placeholder="Type your name (or leave blank for a dot halftone)" maxlength="40" autocomplete="off" spellcheck="false">
         </div>
 
         <div class="step-head" style="margin-top:22px"><span class="num">03</span><span class="ttl">Aspect ratio</span></div>
@@ -872,14 +872,14 @@ function flipMotionToggle(){
 el.motionToggle.addEventListener('click', flipMotionToggle);
 const motionLab = document.querySelector('.motion-top .lab');
 if (motionLab) motionLab.addEventListener('click', flipMotionToggle);
-function maybeEnable(){ el.go.disabled = !((state.image || state.video) && state.name.length >= 1); }
+function maybeEnable(){ el.go.disabled = !(state.image || state.video); }
 
 el.go.addEventListener('click', () => { if (!el.go.disabled) start(); });
 el.name.addEventListener('keydown', e => { if (e.key === 'Enter' && !el.go.disabled) start(); });
 
 /* ========== transition to viewer ========== */
 async function start(){
-  el.nameOut.textContent = state.name;
+  el.nameOut.textContent = state.name || '\u2022 \u2022 \u2022';
   // seed compare view
   if (state.mode === 'image'){
     el.compareImg.src = state.previewURL;
@@ -907,7 +907,9 @@ el.back.addEventListener('click', () => {
 
 /* ========== char-stream + mask builder ========== */
 function buildStream(name){
-  const unit = name.replace(/\s+/g, ' ').trim() + '  \u00b7  ';
+  const clean = (name || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '\u2022'.repeat(8000);
+  const unit = clean + '  \u00b7  ';
   let s = '';
   while (s.length < Math.max(unit.length * 500, 6000)) s += unit;
   return s;
@@ -1072,7 +1074,7 @@ async function paintImagePhotoColor(canvas, image, name, W, H, cellSize){
 }
 
 async function renderImage(reveal){
-  if (!state.image || !state.name) return;
+  if (!state.image) return;
   const aspect = ASPECTS[state.aspect];
   const base = 1.5;
   const W = Math.round(aspect.w * base);
@@ -1138,7 +1140,7 @@ function stopVideoLoop(){
 }
 
 async function startVideo(reveal){
-  if (!state.video || !state.name) return;
+  if (!state.video) return;
   const aspect = ASPECTS[state.aspect];
   const W = Math.round(aspect.w * VIDEO_WORK_SCALE);
   const H = Math.round(aspect.h * VIDEO_WORK_SCALE);
