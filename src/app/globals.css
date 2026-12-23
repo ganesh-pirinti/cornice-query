@@ -380,6 +380,8 @@ dialog.sheet[open]{animation:pop .6s var(--ease)}
 .gbtn{width:100%;background:#fff;color:#1f1f1f;border:1px solid rgba(0,0,0,.14);font-weight:600}
 .gbtn:hover{border-color:rgba(0,0,0,.14);filter:brightness(.97)}
 .gbtn svg{width:18px;height:18px}
+.gis-holder{display:flex;justify-content:center;min-height:44px}
+.gis-holder>div{color-scheme:light}
 .auth .fine{color:var(--mute);font-size:12px;line-height:1.5;margin-top:-4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
 .stat{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--panel)}
