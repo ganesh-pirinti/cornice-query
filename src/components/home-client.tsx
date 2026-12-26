@@ -9,7 +9,7 @@ import { CATEGORIES } from "@/lib/validation";
 import type { Build } from "@/lib/builds";
 
 type Reel = {
-  n: string; cat: string; title: string; text: string; stack: string[]; points: string[];
+  n: string; slug: string; cat: string; title: string; text: string; stack: string[]; points: string[];
   poster: string; thumb: string; pos: string; video: string;
   links: { post: string | null; page: string | null; code: string | null; demo: string | null };
 };
@@ -17,6 +17,7 @@ type Reel = {
 function toReel(b: Build): Reel {
   return {
     n: String(b.number).padStart(2, "0"),
+    slug: b.slug,
     cat: b.category,
     title: b.title,
     text: b.summary,
@@ -271,6 +272,23 @@ export default function HomeClient({ builds }: { builds: Build[] }) {
       if (c) openSheet(Number(c.dataset.i));
     });
     renderGrid();
+
+    /* Deep link: /?build=<slug> scrolls to the archive and opens that build's sheet */
+    const wantSlug = new URLSearchParams(location.search).get("build");
+    if (wantSlug) {
+      const idx = reels.findIndex((r) => r.slug === wantSlug);
+      if (idx >= 0) {
+        const openDeep = () => {
+          document.getElementById("archive")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          setTimeout(() => openSheet(idx), reduce ? 0 : 650);
+        };
+        if (w.CQ.ready) openDeep();
+        else {
+          const iv = setInterval(() => { if (w.CQ.ready) { clearInterval(iv); openDeep(); } }, 120);
+          cleanups.push(() => clearInterval(iv));
+        }
+      }
+    }
 
     /* Particles */
     let disposeParticles: (() => void) | null = null;
