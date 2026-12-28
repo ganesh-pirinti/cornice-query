@@ -43,6 +43,25 @@ const BUILD_PAGES: Record<string, BuildPage> = {
       "Saves the finished piece as a PNG, or just view it",
     ],
   },
+  "krishna-dot-art": {
+    slug: "krishna-dot-art",
+    number: "03",
+    category: "Experimental",
+    title: "Krishna Dot Art",
+    summary:
+      "From code to Krishna art. The EYEFRAME engine rebuilds a photo out of thousands of colour dots in two passes, then lets you ripple the art by hovering. Ships with two Radha-Krishna images to try it on.",
+    video: "/assets/krishna-dot-art-reel.mp4",
+    demoUrl: null,
+    codeUrl: "/downloads/cq-krishna-dot-art.zip",
+    reelUrl: "https://www.instagram.com/reel/Dhepe41x5Ee/",
+    stack: ["Python", "Tkinter", "Pillow", "NumPy"],
+    highlights: [
+      "Two-phase build: grey dots fill in, then real colours sweep back",
+      "Hover the finished art to push the dots like fine sand",
+      "Window matches your photo's aspect ratio at 2K clarity",
+      "Includes two Radha-Krishna reference images in the download",
+    ],
+  },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
