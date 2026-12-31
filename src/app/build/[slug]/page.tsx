@@ -12,6 +12,7 @@ type BuildPage = {
   title: string;
   summary: string;
   video: string | null;
+  poster?: string | null;
   demoUrl: string | null;
   codeUrl: string | null;
   reelUrl: string | null;
@@ -62,6 +63,26 @@ const BUILD_PAGES: Record<string, BuildPage> = {
       "Includes two Radha-Krishna reference images in the download",
     ],
   },
+  "prabhas-dot-art": {
+    slug: "prabhas-dot-art",
+    number: "04",
+    category: "Experimental",
+    title: "Prabhas Dot Art",
+    summary:
+      "Type a name and watch it resolve into a live dot-halftone portrait, rendered right in your browser. No upload, no account and no backend. It all runs on your own device.",
+    video: null,
+    poster: "/assets/build-04-prabhas.jpg",
+    demoUrl: "/name-portrait.html",
+    codeUrl: "/downloads/cq-prabhas-dot-art.zip",
+    reelUrl: "https://www.instagram.com/reel/DhmZA6tqcDs/",
+    stack: ["HTML Canvas", "JavaScript", "Zero backend"],
+    highlights: [
+      "Live dot-halftone rendering on an HTML canvas",
+      "Runs fully client-side, so nothing leaves your device",
+      "One standalone .html file you can open anywhere",
+      "No upload and no account to get started",
+    ],
+  },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -92,6 +113,8 @@ export default async function BuildPostPage({ params }: { params: Promise<{ slug
             <div className="bp-media">
               {b.video ? (
                 <video src={b.video} controls playsInline preload="metadata" aria-label={`${b.title} reel`} />
+              ) : b.poster ? (
+                <img src={b.poster} alt={`${b.title} cover`} />
               ) : (
                 <div className="bp-media-empty" aria-hidden="true" />
               )}

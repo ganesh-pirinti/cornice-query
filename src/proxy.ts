@@ -31,6 +31,13 @@ function csp(nonce: string, dev: boolean) {
 }
 
 export async function proxy(request: NextRequest) {
+  // The Name Portrait studio is a standalone, offline-ready static page with
+  // inline <script>/<style> blocks and no external calls, so let it bypass the
+  // Google-sign-in CSP (which blocks inline scripts). Used by the web builds.
+  if (request.nextUrl.pathname === "/name-portrait.html") {
+    return NextResponse.next();
+  }
+
   const dev = process.env.NODE_ENV === "development";
   const nonce = btoa(crypto.randomUUID());
   const policy = csp(nonce, dev);
