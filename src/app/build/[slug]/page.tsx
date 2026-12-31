@@ -70,7 +70,7 @@ const BUILD_PAGES: Record<string, BuildPage> = {
     title: "Prabhas Dot Art",
     summary:
       "Type a name and watch it resolve into a live dot-halftone portrait, rendered right in your browser. No upload, no account and no backend. It all runs on your own device.",
-    video: null,
+    video: "/assets/prabhas-dot-art-reel.mp4",
     poster: "/assets/build-04-prabhas.jpg",
     demoUrl: "/name-portrait.html",
     codeUrl: "/downloads/cq-prabhas-dot-art.zip",
